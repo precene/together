@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.pnpm-store/
+backend/migrations/
+pnpm-lock.yaml
+frontend/src/routeTree.gen.ts

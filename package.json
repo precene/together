@@ -1,0 +1,31 @@
+{
+  "name": "code-share",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm run dev:prepare && pnpm --parallel --filter @code-share/contracts --filter @code-share/backend --filter @code-share/frontend dev",
+    "dev:prepare": "pnpm --filter @code-share/contracts build",
+    "dev:frontend": "pnpm run dev:prepare && pnpm --parallel --filter @code-share/contracts --filter @code-share/frontend dev",
+    "dev:backend": "pnpm run dev:prepare && pnpm --parallel --filter @code-share/contracts --filter @code-share/backend dev",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "prettier": "^3.9.9",
+    "typescript-eslint": "^8.64.0"
+  }
+}
