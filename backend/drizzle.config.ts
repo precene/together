@@ -22,7 +22,7 @@ if (!databaseUrl) {
 }
 
 export default defineConfig({
-  dialect: "postgresql",
+  dialect: "mysql",
   schema: "./src/infrastructure/database/schema.ts",
   out: "./migrations",
   dbCredentials: {

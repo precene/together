@@ -17,8 +17,8 @@ import { CryptoSessionIdGenerator } from "./modules/sessions/infrastructure/cryp
 import { InMemoryConnectedUsersStore } from "./modules/sessions/infrastructure/in-memory-connected-users-store.js";
 import { InMemorySessionExpirationScheduler } from "./modules/sessions/infrastructure/in-memory-session-expiration-scheduler.js";
 import { PersistentYjsDocumentStore } from "./modules/sessions/infrastructure/persistent-yjs-document-store.js";
-import { PostgresDocumentSnapshotRepository } from "./modules/sessions/infrastructure/postgres-document-snapshot-repository.js";
-import { PostgresSessionRepository } from "./modules/sessions/infrastructure/postgres-session-repository.js";
+import { MysqlDocumentSnapshotRepository } from "./modules/sessions/infrastructure/mysql-document-snapshot-repository.js";
+import { MysqlSessionRepository } from "./modules/sessions/infrastructure/mysql-session-repository.js";
 import { registerDocumentSocketHandlers } from "./modules/sessions/presentation/document-socket-handlers.js";
 import { expireActiveSession } from "./modules/sessions/presentation/expire-active-session.js";
 import { registerSessionSocketHandlers } from "./modules/sessions/presentation/session-socket-handlers.js";
@@ -26,10 +26,10 @@ import { registerSessionSocketHandlers } from "./modules/sessions/presentation/s
 const config = loadConfig();
 const logger = createLogger(config);
 const { database, pool } = createDatabaseConnection(config.databaseUrl);
-pool.on("error", (error) => {
+pool.pool.on("error", (error: unknown) => {
   logger.error({ err: error }, "Unexpected database pool error");
 });
-const sessionRepository = new PostgresSessionRepository(database);
+const sessionRepository = new MysqlSessionRepository(database);
 const createSession = new CreateSession(
   sessionRepository,
   new CryptoSessionIdGenerator(),
@@ -40,7 +40,7 @@ const joinSession = new JoinSession(sessionRepository, {
 });
 const connectedUsersStore = new InMemoryConnectedUsersStore();
 const documentStore = new PersistentYjsDocumentStore(
-  new PostgresDocumentSnapshotRepository(database),
+  new MysqlDocumentSnapshotRepository(database),
   {
     onPersistenceError: (error, sessionId) => {
       logger.error(

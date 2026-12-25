@@ -5,7 +5,7 @@ import { sessions } from "../../../infrastructure/database/schema.js";
 import type { DocumentSnapshotRepository } from "../application/document-snapshot-repository.js";
 import type { SessionId } from "../domain/session-id.js";
 
-export class PostgresDocumentSnapshotRepository implements DocumentSnapshotRepository {
+export class MysqlDocumentSnapshotRepository implements DocumentSnapshotRepository {
   constructor(private readonly database: Database) {}
 
   async load(sessionId: SessionId): Promise<Uint8Array | null> {

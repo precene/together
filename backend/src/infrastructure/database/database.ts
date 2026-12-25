@@ -1,9 +1,9 @@
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
+import { createPool, type Pool } from "mysql2/promise";
 
 import * as schema from "./schema.js";
 
-export type Database = NodePgDatabase<typeof schema>;
+export type Database = MySql2Database<typeof schema>;
 
 export type DatabaseConnection = {
   database: Database;
@@ -13,8 +13,11 @@ export type DatabaseConnection = {
 export function createDatabaseConnection(
   connectionString: string,
 ): DatabaseConnection {
-  const pool = new Pool({ connectionString });
-  const database = drizzle({ client: pool, schema });
+  const pool = createPool({
+    uri: connectionString,
+    timezone: "Z",
+  });
+  const database = drizzle({ client: pool, schema, mode: "default" });
 
   return { database, pool };
 }

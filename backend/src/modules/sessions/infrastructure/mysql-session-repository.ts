@@ -1,4 +1,4 @@
-import { eq, lte } from "drizzle-orm";
+import { eq, inArray, lte } from "drizzle-orm";
 
 import type { Database } from "../../../infrastructure/database/database.js";
 import { sessions } from "../../../infrastructure/database/schema.js";
@@ -9,25 +9,30 @@ import {
 import type { Session } from "../domain/session.js";
 import { toSessionId, type SessionId } from "../domain/session-id.js";
 
-const UNIQUE_VIOLATION_CODE = "23505";
+const DUPLICATE_ENTRY_CODE = "ER_DUP_ENTRY";
+const DUPLICATE_ENTRY_ERRNO = 1062;
 
-function getDatabaseErrorCode(error: unknown): string | undefined {
+function isDuplicateEntryError(error: unknown): boolean {
   if (typeof error !== "object" || error === null) {
-    return undefined;
+    return false;
   }
 
-  if ("code" in error && typeof error.code === "string") {
-    return error.code;
+  if ("code" in error && error.code === DUPLICATE_ENTRY_CODE) {
+    return true;
+  }
+
+  if ("errno" in error && error.errno === DUPLICATE_ENTRY_ERRNO) {
+    return true;
   }
 
   if ("cause" in error) {
-    return getDatabaseErrorCode(error.cause);
+    return isDuplicateEntryError(error.cause);
   }
 
-  return undefined;
+  return false;
 }
 
-export class PostgresSessionRepository implements SessionRepository {
+export class MysqlSessionRepository implements SessionRepository {
   constructor(private readonly database: Database) {}
 
   async create(session: Session): Promise<void> {
@@ -38,7 +43,7 @@ export class PostgresSessionRepository implements SessionRepository {
         expiresAt: session.expiresAt,
       });
     } catch (error) {
-      if (getDatabaseErrorCode(error) === UNIQUE_VIOLATION_CODE) {
+      if (isDuplicateEntryError(error)) {
         throw new SessionIdCollisionError();
       }
 
@@ -65,11 +70,22 @@ export class PostgresSessionRepository implements SessionRepository {
   }
 
   async deleteExpired(now: Date): Promise<SessionId[]> {
-    const deletedRows = await this.database
-      .delete(sessions)
-      .where(lte(sessions.expiresAt, now))
-      .returning({ id: sessions.id });
+    return this.database.transaction(async (transaction) => {
+      const expiredRows = await transaction
+        .select({ id: sessions.id })
+        .from(sessions)
+        .where(lte(sessions.expiresAt, now));
 
-    return deletedRows.map((row) => toSessionId(row.id));
+      if (expiredRows.length === 0) {
+        return [];
+      }
+
+      const expiredIds = expiredRows.map((row) => row.id);
+      await transaction
+        .delete(sessions)
+        .where(inArray(sessions.id, expiredIds));
+
+      return expiredIds.map((id) => toSessionId(id));
+    });
   }
 }

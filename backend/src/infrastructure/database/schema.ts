@@ -1,28 +1,25 @@
 import {
   customType,
+  datetime,
   index,
-  pgTable,
-  timestamp,
-  varchar,
-} from "drizzle-orm/pg-core";
+  mysqlTable,
+} from "drizzle-orm/mysql-core";
 
-const bytea = customType<{ data: Buffer; driverData: Buffer }>({
-  dataType: () => "bytea",
+const sessionIdColumn = customType<{ data: string; driverData: string }>({
+  dataType: () => "varchar(6) CHARACTER SET ascii COLLATE ascii_bin",
 });
 
-export const sessions = pgTable(
+const longblob = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "longblob",
+});
+
+export const sessions = mysqlTable(
   "sessions",
   {
-    id: varchar("id", { length: 6 }).primaryKey(),
-    createdAt: timestamp("created_at", {
-      withTimezone: true,
-      mode: "date",
-    }).notNull(),
-    expiresAt: timestamp("expires_at", {
-      withTimezone: true,
-      mode: "date",
-    }).notNull(),
-    documentState: bytea("document_state"),
+    id: sessionIdColumn("id").primaryKey(),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull(),
+    expiresAt: datetime("expires_at", { mode: "date", fsp: 3 }).notNull(),
+    documentState: longblob("document_state"),
   },
   (table) => [index("sessions_expires_at_idx").on(table.expiresAt)],
 );

@@ -20,7 +20,7 @@ Project scope, system boundaries, and shared-contract rules are defined in [`../
 1. Structure domain features under `backend/src/modules/<module-name>/` following Clean Architecture:
    - `domain/`: Pure business models, entity types, value objects, and domain invariants. Never import frameworks, database libraries, HTTP, or transport modules into domain files.
    - `application/`: Use-case handlers, orchestration logic, application port interfaces (repositories, clocks, stores, ID generators), and use-case error classes.
-   - `infrastructure/`: Concrete implementations of application ports (PostgreSQL repositories, in-memory stores, cryptographic utilities).
+   - `infrastructure/`: Concrete implementations of application ports (MySQL repositories, in-memory stores, cryptographic utilities).
    - `presentation/`: Delivery mechanisms (Express routers, Socket.IO event handlers, request/response serialization).
 2. Keep dependency direction strictly inward: `presentation` and `infrastructure` depend on `application`; `application` depends on `domain`; `domain` has no external dependencies.
 3. Place cross-cutting infrastructure in `backend/src/infrastructure/` organized by concern (`database`, `http`, `logging`, `socket`).
@@ -54,7 +54,7 @@ Project scope, system boundaries, and shared-contract rules are defined in [`../
 
 ## Persistence and Database
 
-1. Use PostgreSQL with Drizzle ORM (`drizzle-orm`) and a `pg` connection pool.
+1. Use MySQL with Drizzle ORM (`drizzle-orm`) and a `mysql2` connection pool.
 2. Define database schemas in `backend/src/infrastructure/database/schema.ts`.
 3. Manage database schema migrations exclusively through Drizzle Kit (`pnpm run db:generate` and `pnpm run db:migrate`).
 4. Keep database interactions decoupled from business logic by accessing tables solely via repository implementations in `infrastructure/` that implement `application/` interfaces.

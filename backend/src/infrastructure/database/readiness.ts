@@ -1,7 +1,7 @@
-import type { Pool } from "pg";
+import type { Pool } from "mysql2/promise";
 
 export function createDatabaseReadinessCheck(pool: Pool): () => Promise<void> {
   return async () => {
-    await pool.query("select 1");
+    await pool.query("SELECT 1");
   };
 }

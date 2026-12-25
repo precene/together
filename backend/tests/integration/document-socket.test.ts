@@ -43,7 +43,7 @@ const config: AppConfig = {
   host: "127.0.0.1",
   port: 4_000,
   frontendOrigin: "http://localhost:3000",
-  databaseUrl: "postgresql://postgres:postgres@localhost:5432/code_share_test",
+  databaseUrl: "mysql://root@localhost:3306/code_share_test",
   sessionCleanupIntervalMilliseconds: 60_000,
   trustProxy: 0,
   logLevel: "silent",
