@@ -1,0 +1,11 @@
+[build]
+  command = "pnpm install --frozen-lockfile && pnpm --filter @code-share/contracts build && pnpm --filter @code-share/frontend build"
+  publish = "frontend/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
