@@ -4,7 +4,7 @@ const environmentSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
-  HOST: z.string().min(1).default("0.0.0.0"),
+  HOST: z.string().min(1).optional(),
   PORT: z.coerce.number().int().min(1).max(65_535).default(4_000),
   FRONTEND_ORIGIN: z.url().default("http://localhost:3000"),
   DATABASE_URL: z.url(),
@@ -21,7 +21,7 @@ const environmentSchema = z.object({
 
 export type AppConfig = {
   nodeEnv: z.infer<typeof environmentSchema>["NODE_ENV"];
-  host: string;
+  host?: string;
   port: number;
   frontendOrigin: string;
   databaseUrl: string;

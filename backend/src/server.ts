@@ -133,14 +133,20 @@ httpServer.on("error", (error) => {
   process.exitCode = 1;
 });
 
-httpServer.listen(config.port, config.host, () => {
+const onListening = () => {
   expiredSessionsJob.start();
   logger.info(
     {
-      host: config.host,
+      host: config.host ?? "::",
       port: config.port,
       frontendOrigin: config.frontendOrigin,
     },
     "Backend is listening",
   );
-});
+};
+
+if (config.host) {
+  httpServer.listen(config.port, config.host, onListening);
+} else {
+  httpServer.listen(config.port, onListening);
+}
